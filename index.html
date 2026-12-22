@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoPulse | Professional Vehicle Service Management System</title>
+  <meta name="description" content="Enterprise multi-brand automotive service workshop and repair center management software." />
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- LOGIN VIEW (SHOWN WHEN NOT LOGGED IN) -->
+  <div id="loginView" class="login-view-wrapper" style="display: none;"></div>
+
+  <!-- MAIN APP CONTAINER (SHOWN WHEN AUTHENTICATED) -->
+  <div class="app-container" id="appContainer">
+    
+    <!-- MOBILE BACKDROP OVERLAY -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="App.closeMobileSidebar()"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" id="appSidebar">
+      <div class="sidebar-header">
+        <a href="#" class="brand-logo" onclick="App.navigate('dashboard')">
+          <div class="logo-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8C2.1 11.2 2 11.6 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>
+            </svg>
+          </div>
+          <span class="brand-title">VEHICLE SERVICE</span>
+        </a>
+        <button class="sidebar-close-btn" onclick="App.closeMobileSidebar()" aria-label="Close Sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Navigation links dynamically generated based on active role -->
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+
+      <!-- Sidebar Footer / Quick User & Logout -->
+      <div class="sidebar-footer">
+        <div class="user-quick-profile" onclick="App.navigate('settings')" style="cursor: pointer;" title="View Settings">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" alt="Avatar" class="user-avatar" />
+          <div class="user-meta">
+            <div class="user-name" id="headerUserName">Administrator</div>
+            <span class="user-role-badge" id="headerUserRole">ADMIN</span>
+          </div>
+        </div>
+        <button class="sidebar-logout-btn" onclick="App.logout()" title="Sign Out">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT WRAPPER -->
+    <div class="main-wrapper">
+      
+      <!-- TOP STICKY HEADER -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="menu-toggle-btn" onclick="App.toggleMobileSidebar()" aria-label="Toggle Menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div class="page-title-area">
+            <h1 id="pageTitleText">Dashboard</h1>
+            <div class="breadcrumb" id="breadcrumbText">Vehicle Service / Overview</div>
+          </div>
+        </div>
+
+        <div class="header-search">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/>
+          </svg>
+          <input type="text" id="globalSearchInput" placeholder="Quick search vehicles, jobs, invoices..." oninput="App.onGlobalSearchInput(this.value)" />
+          <span class="search-kbd">Ctrl K</span>
+        </div>
+
+        <div class="header-right">
+          <!-- Role Simulator Selector -->
+          <div class="role-switcher-dropdown">
+            <label for="roleSelector">Role View:</label>
+            <select id="roleSelector" onchange="App.changeRole(this.value)">
+              <option value="ADMIN">Admin / Manager</option>
+              <option value="SERVICE_ADVISOR">Service Advisor</option>
+              <option value="TECHNICIAN">Technician</option>
+              <option value="BILLING_STAFF">Billing Staff</option>
+              <option value="INVENTORY_STAFF">Inventory Staff</option>
+              <option value="CUSTOMER">Customer Portal</option>
+            </select>
+          </div>
+
+          <!-- Notification Bell -->
+          <button class="header-action-btn" onclick="App.navigate('reminders')" title="View Reminders & Alerts">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+            </svg>
+            <span class="notification-dot"></span>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button class="header-action-btn" id="themeToggleBtn" onclick="App.toggleTheme()" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
+
+          <!-- Top User Profile Dropdown Menu -->
+          <div class="user-dropdown-wrapper" id="userDropdownWrapper">
+            <button class="user-profile-btn" onclick="App.toggleUserDropdown(event)" id="userDropdownBtn" aria-label="User Profile Menu">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" alt="Avatar" class="header-avatar" />
+              <div class="header-user-info">
+                <span class="header-user-name" id="topHeaderUserName">Admin</span>
+                <span class="header-user-role" id="topHeaderUserRole">Administrator</span>
+              </div>
+              <svg class="dropdown-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="user-dropdown-menu" id="userDropdownMenu">
+              <div class="user-dropdown-header">
+                <div class="user-dropdown-name" id="menuHeaderUserName">Admin</div>
+                <div class="user-dropdown-email" id="menuHeaderUserEmail">admin@autopulse-service.com</div>
+                <span class="badge-tag badge-status-active" style="display:inline-block; margin-top:6px;">Administrator</span>
+              </div>
+              <div class="dropdown-divider"></div>
+              <a href="#" class="dropdown-item" onclick="App.navigate('settings'); App.closeUserDropdown(); return false;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Profile
+              </a>
+              <a href="#" class="dropdown-item" onclick="App.navigate('settings'); App.closeUserDropdown(); return false;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                Account Settings
+              </a>
+              <a href="#" class="dropdown-item" onclick="App.openChangePasswordView(); App.closeUserDropdown(); return false;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Change Password
+              </a>
+              <div class="dropdown-divider"></div>
+              <a href="#" class="dropdown-item logout-link" onclick="App.logout(); return false;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                Logout
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </header>
+
+      <!-- DYNAMIC CONTENT VIEWPORT -->
+      <main class="main-content" id="mainContentArea">
+        <!-- Rendered by js/app.js & js/components.js -->
+      </main>
+
+      <!-- MOBILE BOTTOM NAVIGATION BAR -->
+      <nav class="mobile-bottom-nav" id="mobileBottomNav">
+        <button class="mobile-nav-btn active" id="bottomNav-dashboard" onclick="App.navigate('dashboard')" data-tab="dashboard">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="mobile-nav-btn" id="bottomNav-jobcards" onclick="App.navigate('jobcards')" data-tab="jobcards">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>
+          <span>Job Cards</span>
+        </button>
+        <button class="mobile-nav-btn" id="bottomNav-bookings" onclick="App.navigate('bookings')" data-tab="bookings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          <span>Bookings</span>
+        </button>
+        <button class="mobile-nav-btn" id="bottomNav-vehicles" onclick="App.navigate('vehicles')" data-tab="vehicles">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8C2.1 11.2 2 11.6 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+          <span>Vehicles</span>
+        </button>
+        <button class="mobile-nav-btn" id="bottomNav-menu" onclick="App.toggleMobileSidebar()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <span>More</span>
+        </button>
+      </nav>
+
+    </div>
+
+  </div>
+
+  <!-- GLOBAL MODAL OVERLAY -->
+  <div class="modal-overlay" id="appModalOverlay" onclick="if(event.target===this) App.closeModal()">
+    <div id="appModalContent"></div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- HIDDEN PRINT MEDIA CONTAINER (FOR CLEAN INVOICES & JOB CARDS) -->
+  <div id="printDocumentArea" class="printable-document" style="display: none;"></div>
+
+  <!-- JAVASCRIPT MODULES (PURE VANILLA JS) -->
+  <script src="js/data.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
